@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">CS360 Weight Tracking Aubriana Wright</string>
+
+    <!-- Home screen -->
+    <string name="weight_lbs">%1$.1f lbs</string>
+    <string name="current_goal_hint">Current goal: %1$.1f lbs</string>
+    <string name="enter_goal_hint">Enter goal weight</string>
+    <string name="goal_reached_message">🎉 Congratulations %1$s! You reached your goal!</string>
+    <string name="no_entries_yet">No weight entries yet. Add your first one above!</string>
+    <string name="logout">Log Out</string>
+    <string name="remove">Remove</string>
+
+    <!-- SMS -->
+    <string name="sms_sent">Goal achievement SMS has been sent!</string>
+    <string name="sms_failed">Failed to send the goal achievement SMS</string>
+    <string name="sms_permission_granted">Great! You\'ll get SMS notifications when you reach your goal.</string>
+    <string name="sms_permission_denied">No problem! The app works fine without SMS notifications.</string>
+    <string name="sms_status_granted">SMS permission is granted. You will receive notifications when you reach your goal.</string>
+    <string name="sms_status_not_granted">You have not granted SMS permission.</string>
+    <string name="setup_phone_number">Setup Phone Number</string>
+    <string name="allow_notifications">Allow Notifications</string>
+    <string name="phone_dialog_title">Phone Number for Notifications</string>
+    <string name="phone_dialog_message">Enter the phone number where you would like to receive your goal achievement notifications:</string>
+    <string name="phone_saved">Phone number has been saved.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+</resources>

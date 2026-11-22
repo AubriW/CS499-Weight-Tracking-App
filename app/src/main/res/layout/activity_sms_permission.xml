@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="24dp"
+    android:background="#F5F5F5">
+
+    <!--sms permission screen-->
+
+    <!-- Title for sms (email img)-->
+    <ImageView
+        android:id="@+id/notificationIcon"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/ic_sms_email"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/permissionTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Goal Notifications"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#4b576c"
+        android:gravity="center"
+        android:layout_marginTop="24dp"
+        app:layout_constraintTop_toBottomOf="@+id/notificationIcon"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!--Description for sms-->
+    <TextView
+        android:id="@+id/permissionDesc"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="When your daily weight matches your set goal weight, we can send you a notification for your achievements!"
+        android:textSize="16sp"
+        android:textColor="#474747"
+        android:gravity="center"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@+id/permissionTitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!--Status for permission-->
+    <TextView
+        android:id="@+id/statusPermission"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="You have not granted SMS permission yet"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:textColor="#474747"
+        android:layout_marginTop="32dp"
+        android:padding="12dp"
+        app:layout_constraintTop_toBottomOf="@+id/permissionDesc"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!--Request button for permission-->
+    <Button
+        android:id="@+id/requestPermission"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:text="Authorize Notifications"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:backgroundTint="#76848A"
+        android:layout_marginTop="32dp"
+        app:layout_constraintTop_toBottomOf="@+id/statusPermission"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!--Button to skip-->
+    <Button
+        android:id="@+id/buttonSkip"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:text="Skip SMS"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:backgroundTint="#B3A291"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@+id/requestPermission"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
