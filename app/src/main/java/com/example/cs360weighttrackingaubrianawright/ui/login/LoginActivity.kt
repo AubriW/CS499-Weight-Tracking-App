@@ -1,4 +1,4 @@
-// Login screen: the first screen the user sees
+// login screen: the first screen the user sees
 package com.example.cs360weighttrackingaubrianawright.ui.login
 
 import android.content.Intent
@@ -33,7 +33,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         session = SessionManager(this)
 
-        // Skip the login screen if the user is already logged in
+        // skip the login screen if the user is already logged in
         if (session.isLoggedIn) {
             goToMain()
             return
@@ -73,6 +73,6 @@ class LoginActivity : AppCompatActivity() {
 
     private fun goToMain() {
         startActivity(Intent(this, MainActivity::class.java))
-        finish() // Close the login screen so the back button doesn't return to it
+        finish() // close the login screen so the back button doesn't return to it
     }
 }

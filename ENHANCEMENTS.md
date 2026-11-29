@@ -1,9 +1,11 @@
-# CS 499 Enhancement One: Software Design and Engineering
+# CS 499 Enhancements
+
+## Enhancement One: Software Design and Engineering
 
 **Artifact:** CS 360 Weight Tracking App (Android)
 **Author:** Aubriana Wright
 
-## What changed
+### What changed
 
 | Area | Original (CS 360) | Enhanced (CS 499) |
 |---|---|---|
@@ -31,8 +33,10 @@ app/src/main/java/com/example/cs360weighttrackingaubrianawright/
 │   ├── SessionManager.kt      Logged-in user and phone number
 │   └── WeightEntry.kt         Data class for one history row
 ├── domain/
+│   ├── DateFormats.kt
 │   ├── GoalChecker.kt
-│   └── InputValidator.kt
+│   ├── InputValidator.kt
+│   └── ProgressAnalyzer.kt
 ├── notifications/
 │   └── NotificationHelper.kt
 └── ui/
@@ -41,11 +45,27 @@ app/src/main/java/com/example/cs360weighttrackingaubrianawright/
     └── sms/    SMSPermissionActivity.kt
 ```
 
+## Enhancement Two: Algorithms and Data Structures
+
+New **Progress Insights** feature on the home screen, plus fixes to the original logic.
+
+| Feature | Algorithm / data structure | Complexity | File |
+|---|---|---|---|
+| Correct date order | `LocalDate` + sort once after loading (dates stored as `yyyy-MM-dd`, old `MM/dd/yyyy` still readable) | O(n log n) once | `WeightViewModel`, `DateFormats` |
+| One entry per day | `HashMap<LocalDate, WeightEntry>` lookup, update instead of insert | O(1) per add | `WeightViewModel` |
+| 7-day moving average | Two-pointer sliding window over calendar days | O(n) vs O(n × k) | `ProgressAnalyzer.movingAverage` |
+| Weekly trend | Least-squares linear regression over the last 30 days | O(n) | `ProgressAnalyzer.slopePerDay` |
+| Estimated goal date | Uses the trend slope; no estimate if moving away from goal | O(1) | `ProgressAnalyzer.estimateGoalDate` |
+| 7 / 30 day / All filter | Binary search (lower and upper bound) on the sorted list | O(log n) | `ProgressAnalyzer.entriesInRange` |
+| Direction-aware goal check | Start weight decides losing vs gaining; overshooting counts | O(1) | `GoalChecker` |
+| No repeat notifications | Notify only when the goal is crossed, not every day after | O(1) | `WeightViewModel.saveWeight` |
+
+Unit tests: 64 total (`ProgressAnalyzerTest`, `DateFormatsTest`, `GoalCheckerTest`, plus updated ViewModel tests).
+
 ## Running the tests
 
 In Android Studio, right-click `app/src/test` and choose **Run 'Tests in test'**.
 
 ## Planned for later enhancements
 
-- **Algorithms and data structures:** sortable dates, one entry per day, moving average, trend prediction, binary search date filter, direction-aware goal check.
 - **Databases:** Room, foreign keys and constraints, salted password hashing, login lockout, safe migrations.

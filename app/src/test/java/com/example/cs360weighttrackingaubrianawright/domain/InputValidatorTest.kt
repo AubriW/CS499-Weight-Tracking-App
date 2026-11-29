@@ -6,7 +6,7 @@ import org.junit.Test
 
 class InputValidatorTest {
 
-    // ---------- Weight ----------
+    // ---------- weight ----------
 
     @Test
     fun validWeight_isAccepted() {
@@ -56,7 +56,7 @@ class InputValidatorTest {
         assertTrue(InputValidator.validateWeight("1500") is WeightResult.Valid)
     }
 
-    // ---------- Username / password ----------
+    // ---------- username / password ----------
 
     @Test
     fun shortUsername_rejectedOnlyForNewAccounts() {
@@ -80,7 +80,7 @@ class InputValidatorTest {
         assertEquals(TextResult.Valid(" pass word "), InputValidator.validatePassword(" pass word ", false))
     }
 
-    // ---------- Phone ----------
+    // ---------- phone ----------
 
     @Test
     fun formattedPhone_isAccepted() {

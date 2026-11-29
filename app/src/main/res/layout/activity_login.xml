@@ -7,7 +7,7 @@
     android:background="#F5F5F5">
 
     <!--activity login screen for weight tracking app-->
-    <!--The title of the App-->
+    <!--the title of the app-->
     <TextView
         android:id="@+id/titleText"
         android:layout_width="0dp"
@@ -22,7 +22,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Field for username-->
+    <!--field for username-->
     <EditText
         android:id="@+id/usernameField"
         android:layout_width="0dp"
@@ -36,7 +36,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!--Field for password-->
+    <!--field for password-->
     <EditText
         android:id="@+id/passwordField"
         android:layout_width="0dp"
@@ -50,7 +50,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Button for login-->
+    <!--button for login-->
     <Button
         android:id="@+id/loginButton"
         android:layout_width="0dp"
@@ -64,7 +64,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Button for creating account-->
+    <!--button for creating account-->
     <Button
         android:id="@+id/createAccountButton"
         android:layout_width="0dp"

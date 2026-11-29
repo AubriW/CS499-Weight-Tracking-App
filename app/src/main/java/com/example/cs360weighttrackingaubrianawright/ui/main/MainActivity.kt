@@ -1,4 +1,4 @@
-// Home screen: shows the weight history and passes user actions to the ViewModel
+// home screen: shows the weight history and passes user actions to the viewmodel
 package com.example.cs360weighttrackingaubrianawright.ui.main
 
 import android.content.Intent
@@ -17,17 +17,20 @@ import com.example.cs360weighttrackingaubrianawright.data.DatabaseHelper
 import com.example.cs360weighttrackingaubrianawright.data.SessionManager
 import com.example.cs360weighttrackingaubrianawright.data.WeightRepository
 import com.example.cs360weighttrackingaubrianawright.databinding.ActivityMainBinding
+import com.example.cs360weighttrackingaubrianawright.domain.DateFormats
+import com.example.cs360weighttrackingaubrianawright.domain.ProgressInsights
 import com.example.cs360weighttrackingaubrianawright.notifications.NotificationHelper
 import com.example.cs360weighttrackingaubrianawright.notifications.NotificationHelper.SmsResult
 import com.example.cs360weighttrackingaubrianawright.ui.login.LoginActivity
 import com.example.cs360weighttrackingaubrianawright.ui.sms.SMSPermissionActivity
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
- * The View in MVVM. Compared to the original 288-line MainActivity, this class no
- * longer validates input, talks to the database, or decides if the goal was reached.
- * It only: (1) sends what the user typed to the ViewModel, and (2) displays whatever
- * the ViewModel says.
+ * this is the "view" part of mvvm. the original mainactivity was almost 300 lines
+ * and did everything. now it doesn't check input, talk to the database, or decide
+ * if the goal was reached. it just sends what the user types to the view model
+ * and shows whatever the view model sends back.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -35,7 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var session: SessionManager
     private val adapter = WeightAdapter { entry -> viewModel.deleteEntry(entry) }
 
-    // The factory tells Android how to build the ViewModel with its repository
+    // this tells android how to create the view model and what data it needs
     private val viewModel: WeightViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -51,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         session = SessionManager(this)
 
-        // If no one is logged in, go back to the login screen
+        // if no one is logged in, go back to the login screen
         if (!session.isLoggedIn) {
             goToLogin()
             return
@@ -84,9 +87,19 @@ class MainActivity : AppCompatActivity() {
             session.endSession()
             goToLogin()
         }
+        // enhancement two: filter the history to the last 7 days, 30 days, or everything
+        binding.rangeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val range = when (checkedId) {
+                R.id.range7Button -> HistoryRange.WEEK
+                R.id.range30Button -> HistoryRange.MONTH
+                else -> HistoryRange.ALL
+            }
+            viewModel.setRange(range)
+        }
     }
 
-    // Collect the ViewModel's state and events only while the screen is visible
+    // listen for updates from the view model, but only while the screen is showing
     private fun observeViewModel() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -98,12 +111,47 @@ class MainActivity : AppCompatActivity() {
 
     private fun render(state: WeightUiState) {
         adapter.submitList(state.history)
+        binding.emptyHistoryText.setText(
+            if (state.range == HistoryRange.ALL) R.string.no_entries_yet else R.string.no_entries_in_range
+        )
         binding.emptyHistoryText.visibility =
             if (state.history.isEmpty() && !state.isLoading) android.view.View.VISIBLE else android.view.View.GONE
+        renderInsights(state.insights, state.goalWeight)
+        val checkedButton = when (state.range) {
+            HistoryRange.WEEK -> R.id.range7Button
+            HistoryRange.MONTH -> R.id.range30Button
+            HistoryRange.ALL -> R.id.rangeAllButton
+        }
+        if (binding.rangeToggleGroup.checkedButtonId != checkedButton) {
+            binding.rangeToggleGroup.check(checkedButton)
+        }
         binding.goalWeightField.hint = if (state.goalWeight > 0) {
             getString(R.string.current_goal_hint, state.goalWeight)
         } else {
             getString(R.string.enter_goal_hint)
+        }
+    }
+
+    // enhancement two: show the results of the progress insights algorithms
+    private fun renderInsights(insights: ProgressInsights, goalWeight: Double) {
+        binding.averageText.text = insights.movingAverage
+            ?.let { getString(R.string.average_text, it) }
+            ?: getString(R.string.average_empty)
+
+        val weekly = insights.weeklyChange
+        binding.trendText.text = when {
+            weekly == null -> getString(R.string.trend_empty)
+            abs(weekly) < 0.1 -> getString(R.string.trend_steady)
+            weekly < 0 -> getString(R.string.trend_down, abs(weekly))
+            else -> getString(R.string.trend_up, weekly)
+        }
+
+        binding.goalEstimateText.text = when {
+            goalWeight <= 0 -> getString(R.string.goal_estimate_no_goal)
+            insights.goalReached -> getString(R.string.goal_estimate_reached)
+            insights.estimatedGoalDate != null ->
+                getString(R.string.goal_estimate_date, DateFormats.toLongDisplay(insights.estimatedGoalDate))
+            else -> getString(R.string.goal_estimate_unknown)
         }
     }
 
@@ -133,12 +181,12 @@ class MainActivity : AppCompatActivity() {
         when (result) {
             SmsResult.SENT -> toast(getString(R.string.sms_sent))
             SmsResult.FAILED -> toast(getString(R.string.sms_failed))
-            // No phone number or no permission means the user chose not to use SMS
+            // no phone number or no permission means the user chose not to use sms
             SmsResult.NO_PHONE_NUMBER, SmsResult.NO_PERMISSION -> Unit
         }
     }
 
-    // Refresh when coming back from another screen
+    // refresh when coming back from another screen
     override fun onResume() {
         super.onResume()
         if (session.isLoggedIn) viewModel.loadData()
@@ -146,7 +194,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun goToLogin() {
         val intent = Intent(this, LoginActivity::class.java)
-        // Clear the back stack so the back button can't return to a logged-out home screen
+        // clear the history of screens so the back button can't go back in after logging out
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()

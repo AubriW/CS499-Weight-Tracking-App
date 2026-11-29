@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">CS360 Weight Tracking Aubriana Wright</string>
 
-    <!-- Home screen -->
+    <!-- home screen -->
     <string name="weight_lbs">%1$.1f lbs</string>
     <string name="current_goal_hint">Current goal: %1$.1f lbs</string>
     <string name="enter_goal_hint">Enter goal weight</string>
@@ -10,7 +10,24 @@
     <string name="logout">Log Out</string>
     <string name="remove">Remove</string>
 
-    <!-- SMS -->
+    <!-- progress insights (enhancement two) -->
+    <string name="progress_title">Your Progress</string>
+    <string name="average_text">7-day average: %1$.1f lbs</string>
+    <string name="average_empty">7-day average: add a weight to get started</string>
+    <string name="trend_down">Trend: down %1$.1f lbs per week</string>
+    <string name="trend_up">Trend: up %1$.1f lbs per week</string>
+    <string name="trend_steady">Trend: holding steady</string>
+    <string name="trend_empty">Trend: log at least 2 different days to see your trend</string>
+    <string name="goal_estimate_date">Estimated goal date: %1$s</string>
+    <string name="goal_estimate_reached">Goal reached! 🎉</string>
+    <string name="goal_estimate_no_goal">Set a goal to see your estimated goal date</string>
+    <string name="goal_estimate_unknown">Estimated goal date: keep logging to see an estimate</string>
+    <string name="range_7_days">7 Days</string>
+    <string name="range_30_days">30 Days</string>
+    <string name="range_all">All</string>
+    <string name="no_entries_in_range">No weight entries in this time range.</string>
+
+    <!-- sms -->
     <string name="sms_sent">Goal achievement SMS has been sent!</string>
     <string name="sms_failed">Failed to send the goal achievement SMS</string>
     <string name="sms_permission_granted">Great! You\'ll get SMS notifications when you reach your goal.</string>

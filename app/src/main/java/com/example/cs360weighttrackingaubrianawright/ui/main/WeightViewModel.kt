@@ -1,4 +1,4 @@
-// Holds the home screen's data and logic so MainActivity only has to display it
+// holds the home screen's data and logic so mainactivity only has to display it
 package com.example.cs360weighttrackingaubrianawright.ui.main
 
 import androidx.lifecycle.ViewModel
@@ -7,6 +7,8 @@ import com.example.cs360weighttrackingaubrianawright.data.WeightDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightEntry
 import com.example.cs360weighttrackingaubrianawright.domain.GoalChecker
 import com.example.cs360weighttrackingaubrianawright.domain.InputValidator
+import com.example.cs360weighttrackingaubrianawright.domain.ProgressAnalyzer
+import com.example.cs360weighttrackingaubrianawright.domain.ProgressInsights
 import com.example.cs360weighttrackingaubrianawright.domain.WeightResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -16,15 +18,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-/** Everything the home screen needs to draw itself. */
+// which part of the history the user wants to see
+enum class HistoryRange(val days: Long?) {
+    WEEK(7),
+    MONTH(30),
+    ALL(null)
+}
+
+// everything the home screen needs to draw itself
 data class WeightUiState(
-    val history: List<WeightEntry> = emptyList(),
+    val history: List<WeightEntry> = emptyList(),  // only the entries in the chosen range, newest first
     val goalWeight: Double = 0.0,
+    val range: HistoryRange = HistoryRange.ALL,
+    val insights: ProgressInsights = ProgressInsights(),
     val isLoading: Boolean = false
 )
 
-/** One-time things the screen should do, like show a message, that shouldn't repeat on rotation. */
+// one time things the screen should do, like show a message. these don't repeat when the phone rotates
 sealed class WeightEvent {
     data class ShowMessage(val message: String) : WeightEvent()
     object GoalSaved : WeightEvent()
@@ -32,14 +44,22 @@ sealed class WeightEvent {
     data class GoalReached(val currentWeight: Double, val goalWeight: Double) : WeightEvent()
 }
 
-/**
- * The ViewModel survives screen rotation, so the user's history isn't reloaded
- * from the database every time the phone turns sideways. It has no Android UI
- * code in it at all, which is what makes it possible to unit test.
+/*
+ * the view model keeps the home screen's data and logic. it survives the phone
+ * rotating and has no screen code in it, so it can be unit tested.
+ *
+ * enhancement two data structures:
+ *  - sortedentries: a list sorted from oldest to newest. it gets sorted one time after
+ *    loading (o(n log n)) so the average, trend, and binary search can count on the order.
+ *  - entriesbydate: a hashmap where the key is the date. checking if today already has
+ *    an entry is o(1) instead of looping through the whole list.
+ *
+ * today lets the tests pick the date instead of using the real calendar.
  */
 class WeightViewModel(
     private val repository: WeightDataSource,
-    private val userId: Int
+    private val userId: Int,
+    private val today: () -> LocalDate = { LocalDate.now() }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeightUiState())
@@ -48,18 +68,28 @@ class WeightViewModel(
     private val _events = Channel<WeightEvent>(Channel.BUFFERED)
     val events: Flow<WeightEvent> = _events.receiveAsFlow()
 
+    private var sortedEntries: List<WeightEntry> = emptyList()
+    private val entriesByDate = HashMap<LocalDate, WeightEntry>()
+
     init {
         loadData()
     }
 
-    // Load the history and the goal from the repository (off the main thread)
+    // load the history and the goal (this runs off the main thread)
     fun loadData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val history = repository.getEntries(userId)
+            val entries = repository.getEntries(userId)
             val goal = repository.getGoalWeight(userId)
-            _uiState.update { it.copy(history = history, goalWeight = goal, isLoading = false) }
+            rebuildIndex(entries)
+            _uiState.update { it.copy(goalWeight = goal, isLoading = false) }
+            refreshDerivedState()
         }
+    }
+
+    fun setRange(range: HistoryRange) {
+        _uiState.update { it.copy(range = range) }
+        refreshDerivedState()
     }
 
     fun setGoal(input: String) {
@@ -68,6 +98,7 @@ class WeightViewModel(
             is WeightResult.Valid -> viewModelScope.launch {
                 if (repository.setGoalWeight(userId, result.weight)) {
                     _uiState.update { it.copy(goalWeight = result.weight) }
+                    refreshDerivedState()
                     _events.send(WeightEvent.ShowMessage("Your goal weight is set to ${result.weight} lbs"))
                     _events.send(WeightEvent.GoalSaved)
                 } else {
@@ -80,33 +111,83 @@ class WeightViewModel(
     fun addWeight(input: String) {
         when (val result = InputValidator.validateWeight(input, "daily weight")) {
             is WeightResult.Invalid -> sendEvent(WeightEvent.ShowMessage(result.message))
-            is WeightResult.Valid -> viewModelScope.launch {
-                if (!repository.addWeight(userId, result.weight)) {
-                    _events.send(WeightEvent.ShowMessage("Failed to add weight entry"))
-                    return@launch
-                }
-                val history = repository.getEntries(userId)
-                _uiState.update { it.copy(history = history) }
-                _events.send(WeightEvent.ShowMessage("Your weight entry has been added, great job!"))
-                _events.send(WeightEvent.WeightAdded)
+            is WeightResult.Valid -> viewModelScope.launch { saveWeight(result.weight) }
+        }
+    }
 
-                val goal = _uiState.value.goalWeight
-                if (GoalChecker.isGoalReached(result.weight, goal)) {
-                    _events.send(WeightEvent.GoalReached(result.weight, goal))
-                }
-            }
+    private suspend fun saveWeight(weight: Double) {
+        val date = today()
+        val goal = _uiState.value.goalWeight
+
+        // remember where things were before this entry, for the goal check below
+        val startWeight = sortedEntries.firstOrNull()?.weight ?: weight
+        val previousDay = sortedEntries.lastOrNull { it.date.isBefore(date) }
+
+        // hashmap lookup, a quick o(1) check for an entry already logged today
+        val existing = entriesByDate[date]
+        val saved = if (existing != null) {
+            repository.updateWeight(userId, existing.id, weight)
+        } else {
+            repository.addWeight(userId, weight, date)
+        }
+        if (!saved) {
+            _events.send(WeightEvent.ShowMessage("Failed to save weight entry"))
+            return
+        }
+
+        rebuildIndex(repository.getEntries(userId))
+        refreshDerivedState()
+
+        val message = if (existing != null) {
+            "Today's weight has been updated to $weight lbs"
+        } else {
+            "Your weight entry has been added, great job!"
+        }
+        _events.send(WeightEvent.ShowMessage(message))
+        _events.send(WeightEvent.WeightAdded)
+
+        // only celebrate when the user first passes their goal, so they don't
+        // get a new text every day after they've already reached it
+        val reachedNow = GoalChecker.isGoalReached(weight, goal, startWeight)
+        val reachedBefore = previousDay != null &&
+            GoalChecker.isGoalReached(previousDay.weight, goal, startWeight)
+        if (reachedNow && !reachedBefore) {
+            _events.send(WeightEvent.GoalReached(weight, goal))
         }
     }
 
     fun deleteEntry(entry: WeightEntry) {
         viewModelScope.launch {
             if (repository.deleteWeight(userId, entry.id)) {
-                _uiState.update { state -> state.copy(history = state.history.filterNot { it.id == entry.id }) }
+                rebuildIndex(sortedEntries.filterNot { it.id == entry.id })
+                refreshDerivedState()
                 _events.send(WeightEvent.ShowMessage("Weight entry removed"))
             } else {
                 _events.send(WeightEvent.ShowMessage("Failed to remove entry"))
             }
         }
+    }
+
+    // sorts the entries by date (oldest first) and rebuilds the date hashmap.
+    // entries on the same day are ordered by id, so the newest one ends up in the map.
+    private fun rebuildIndex(entries: List<WeightEntry>) {
+        sortedEntries = entries.sortedWith(compareBy<WeightEntry>({ it.date }, { it.id }))
+        entriesByDate.clear()
+        for (entry in sortedEntries) entriesByDate[entry.date] = entry
+    }
+
+    // recalculates the filtered history and the progress card from sortedentries
+    private fun refreshDerivedState() {
+        val state = _uiState.value
+        val end = today()
+        val visible = when (val days = state.range.days) {
+            null -> sortedEntries
+            else -> ProgressAnalyzer.entriesInRange(sortedEntries, end.minusDays(days - 1), end)
+        }
+        val insights = ProgressAnalyzer.buildInsights(sortedEntries, state.goalWeight, end)
+
+        // the screen shows the newest entry at the top
+        _uiState.update { it.copy(history = visible.asReversed().toList(), insights = insights) }
     }
 
     private fun sendEvent(event: WeightEvent) {

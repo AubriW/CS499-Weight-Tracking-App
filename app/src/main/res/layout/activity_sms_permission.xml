@@ -8,7 +8,7 @@
 
     <!--sms permission screen-->
 
-    <!-- Title for sms (email img)-->
+    <!-- title for sms (email img)-->
     <ImageView
         android:id="@+id/notificationIcon"
         android:layout_width="80dp"
@@ -34,7 +34,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Description for sms-->
+    <!--description for sms-->
     <TextView
         android:id="@+id/permissionDesc"
         android:layout_width="0dp"
@@ -48,7 +48,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Status for permission-->
+    <!--status for permission-->
     <TextView
         android:id="@+id/statusPermission"
         android:layout_width="0dp"
@@ -63,7 +63,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Request button for permission-->
+    <!--request button for permission-->
     <Button
         android:id="@+id/requestPermission"
         android:layout_width="0dp"
@@ -77,7 +77,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!--Button to skip-->
+    <!--button to skip-->
     <Button
         android:id="@+id/buttonSkip"
         android:layout_width="0dp"

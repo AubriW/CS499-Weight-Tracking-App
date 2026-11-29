@@ -1,4 +1,4 @@
-// Screen for allowing SMS permission and saving the notification phone number
+// screen for allowing sms permission and saving the notification phone number
 package com.example.cs360weighttrackingaubrianawright.ui.sms
 
 import android.Manifest
@@ -22,7 +22,7 @@ class SMSPermissionActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySmsPermissionBinding
     private lateinit var session: SessionManager
 
-    // Modern replacement for the deprecated onRequestPermissionsResult() and request code 100
+    // newer way to ask for permission (the old onrequestpermissionsresult() way is outdated)
     private val requestSmsPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             val message = if (granted) R.string.sms_permission_granted else R.string.sms_permission_denied
@@ -36,7 +36,7 @@ class SMSPermissionActivity : AppCompatActivity() {
         setContentView(binding.root)
         session = SessionManager(this)
 
-        // One click listener that checks the current state, instead of swapping listeners
+        // one click listener that checks the current state, instead of swapping listeners
         binding.requestPermission.setOnClickListener {
             if (NotificationHelper.hasSmsPermission(this)) {
                 showPhoneNumberDialog()
@@ -44,7 +44,7 @@ class SMSPermissionActivity : AppCompatActivity() {
                 requestSmsPermission.launch(Manifest.permission.SEND_SMS)
             }
         }
-        // Go back to the home screen that is already open underneath
+        // go back to the home screen that is already open underneath
         binding.buttonSkip.setOnClickListener { finish() }
 
         updatePermissionStatus()

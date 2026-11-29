@@ -1,12 +1,12 @@
-// Keeps track of who is logged in and their notification phone number
+// keeps track of who is logged in and their notification phone number
 package com.example.cs360weighttrackingaubrianawright.data
 
 import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Wraps SharedPreferences so the preference file names and keys live in one place.
- * In the original version these string keys were repeated across several Activities,
+ * keeps all the saved settings (sharedpreferences) in one place.
+ * in the original version these string keys were repeated across several activities,
  * which made typos easy (and one screen used a different file name than another).
  */
 class SessionManager(context: Context) {
@@ -49,7 +49,7 @@ class SessionManager(context: Context) {
             .apply()
     }
 
-    // New: the original app had no way to log out
+    // new: the original app had no way to log out
     fun endSession() {
         session.edit().clear().apply()
     }

@@ -3,18 +3,31 @@ package com.example.cs360weighttrackingaubrianawright.ui
 import com.example.cs360weighttrackingaubrianawright.data.UserDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightEntry
+import java.time.LocalDate
 
-/** In-memory stand-in for the database so ViewModels can be tested without Android. */
+/** in-memory stand-in for the database so viewmodels can be tested without android. */
 class FakeWeightRepository(var goal: Double = 0.0) : WeightDataSource {
     val entries = mutableListOf<WeightEntry>()
     var failWrites = false
     private var nextId = 1
 
+    fun seed(weight: Double, date: LocalDate) {
+        entries.add(WeightEntry(nextId++, weight, date))
+    }
+
     override suspend fun getEntries(userId: Int) = entries.toList()
 
-    override suspend fun addWeight(userId: Int, weight: Double): Boolean {
+    override suspend fun addWeight(userId: Int, weight: Double, date: LocalDate): Boolean {
         if (failWrites) return false
-        entries.add(0, WeightEntry(nextId++, weight, "11/22/2026"))
+        entries.add(WeightEntry(nextId++, weight, date))
+        return true
+    }
+
+    override suspend fun updateWeight(userId: Int, weightId: Int, weight: Double): Boolean {
+        if (failWrites) return false
+        val index = entries.indexOfFirst { it.id == weightId }
+        if (index < 0) return false
+        entries[index] = entries[index].copy(weight = weight)
         return true
     }
 

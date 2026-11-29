@@ -8,7 +8,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- App colors, moved here instead of hard-coding hex values in the Java/Kotlin code -->
+    <!-- app colors, moved here instead of hard-coding hex values in the java/kotlin code -->
     <color name="header_blue">#FF4B576C</color>
     <color name="button_tan">#FFB3A291</color>
     <color name="button_gray">#FF76848A</color>

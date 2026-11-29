@@ -1,4 +1,4 @@
-// Sends the SMS text when the user reaches their goal weight
+// sends the sms text when the user reaches their goal weight
 package com.example.cs360weighttrackingaubrianawright.notifications
 
 import android.Manifest
@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat
 
 object NotificationHelper {
 
-    /** What happened when we tried to send the SMS, so the screen can tell the user. */
+    /** what happened when we tried to send the sms, so the screen can tell the user. */
     enum class SmsResult { SENT, NO_PHONE_NUMBER, NO_PERMISSION, FAILED }
 
     fun hasSmsPermission(context: Context): Boolean =
@@ -18,7 +18,7 @@ object NotificationHelper {
             PackageManager.PERMISSION_GRANTED
 
     /**
-     * Sends the goal SMS. The goal check itself now happens in GoalChecker, so
+     * sends the goal sms. the goal check itself now happens in goalchecker, so
      * this function only handles sending.
      */
     fun sendGoalNotification(
@@ -34,7 +34,7 @@ object NotificationHelper {
         val message = "Congratulations $username! You reached your goal weight of " +
             "$goalWeight lbs! Current weight: $currentWeight lbs."
 
-        // Some devices (like tablets) have no SMS service at all
+        // some devices (like tablets) have no sms service at all
         val sms = smsManager(context) ?: return SmsResult.FAILED
 
         return try {
@@ -45,7 +45,7 @@ object NotificationHelper {
         }
     }
 
-    // SmsManager.getDefault() is deprecated on Android 12 (API 31) and up
+    // smsmanager.getdefault() is outdated on android 12 and newer, so we use the newer way there
     private fun smsManager(context: Context): SmsManager? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(SmsManager::class.java)

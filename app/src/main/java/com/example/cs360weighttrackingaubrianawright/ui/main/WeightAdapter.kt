@@ -1,4 +1,4 @@
-// RecyclerView adapter that draws each row of the weight history
+// draws each row of the weight history list
 package com.example.cs360weighttrackingaubrianawright.ui.main
 
 import android.view.LayoutInflater
@@ -9,12 +9,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.cs360weighttrackingaubrianawright.R
 import com.example.cs360weighttrackingaubrianawright.data.WeightEntry
 import com.example.cs360weighttrackingaubrianawright.databinding.ItemWeightEntryBinding
+import com.example.cs360weighttrackingaubrianawright.domain.DateFormats
 
 /**
- * Replaces createWeightRow(), which built every row by hand in Java code and
- * rebuilt the whole list after every change. RecyclerView only creates enough
- * rows to fill the screen and reuses them while scrolling, and DiffUtil only
- * redraws the rows that actually changed.
+ * this replaces createweightrow(), which built every row by hand and redrew the
+ * whole list after every change. the recyclerview only makes enough rows to fill
+ * the screen and reuses them while scrolling, and diffutil only redraws the rows
+ * that actually changed.
  */
 class WeightAdapter(
     private val onRemoveClicked: (WeightEntry) -> Unit
@@ -30,7 +31,7 @@ class WeightAdapter(
     override fun onBindViewHolder(holder: WeightViewHolder, position: Int) {
         val entry = getItem(position)
         with(holder.binding) {
-            dateText.text = entry.date
+            dateText.text = DateFormats.toDisplay(entry.date)
             weightText.text = root.context.getString(R.string.weight_lbs, entry.weight)
             removeButton.setOnClickListener { onRemoveClicked(entry) }
         }
