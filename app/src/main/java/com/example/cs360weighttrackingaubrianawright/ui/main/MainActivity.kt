@@ -13,9 +13,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.cs360weighttrackingaubrianawright.R
-import com.example.cs360weighttrackingaubrianawright.data.DatabaseHelper
+import com.example.cs360weighttrackingaubrianawright.data.UserRepository
 import com.example.cs360weighttrackingaubrianawright.data.SessionManager
 import com.example.cs360weighttrackingaubrianawright.data.WeightRepository
+import com.example.cs360weighttrackingaubrianawright.data.db.AppDatabase
 import com.example.cs360weighttrackingaubrianawright.databinding.ActivityMainBinding
 import com.example.cs360weighttrackingaubrianawright.domain.DateFormats
 import com.example.cs360weighttrackingaubrianawright.domain.ProgressInsights
@@ -42,9 +43,11 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: WeightViewModel by viewModels {
         viewModelFactory {
             initializer {
+                val db = AppDatabase.getInstance(applicationContext)
                 WeightViewModel(
-                    repository = WeightRepository(DatabaseHelper(applicationContext)),
-                    userId = session.userId
+                    repository = WeightRepository(db.weightDao(), db.userDao()),
+                    userId = session.userId,
+                    phones = UserRepository(db.userDao())
                 )
             }
         }
@@ -66,6 +69,9 @@ class MainActivity : AppCompatActivity() {
         setUpHistoryList()
         setUpButtons()
         observeViewModel()
+
+        // enhancement three: move a phone number from the old version into this user's account
+        session.takeLegacyPhoneNumber()?.let { viewModel.claimLegacyPhoneNumber(it) }
     }
 
     private fun setUpHistoryList() {
@@ -160,11 +166,11 @@ class MainActivity : AppCompatActivity() {
             is WeightEvent.ShowMessage -> toast(event.message)
             WeightEvent.GoalSaved -> binding.goalWeightField.text.clear()
             WeightEvent.WeightAdded -> binding.dailyWeightField.text.clear()
-            is WeightEvent.GoalReached -> celebrateGoal(event.currentWeight, event.goalWeight)
+            is WeightEvent.GoalReached -> celebrateGoal(event.currentWeight, event.goalWeight, event.phoneNumber)
         }
     }
 
-    private fun celebrateGoal(currentWeight: Double, goalWeight: Double) {
+    private fun celebrateGoal(currentWeight: Double, goalWeight: Double, phoneNumber: String) {
         Toast.makeText(
             this,
             getString(R.string.goal_reached_message, session.username),
@@ -173,7 +179,7 @@ class MainActivity : AppCompatActivity() {
 
         val result = NotificationHelper.sendGoalNotification(
             context = this,
-            phoneNumber = session.phoneNumber,
+            phoneNumber = phoneNumber,
             username = session.username,
             currentWeight = currentWeight,
             goalWeight = goalWeight

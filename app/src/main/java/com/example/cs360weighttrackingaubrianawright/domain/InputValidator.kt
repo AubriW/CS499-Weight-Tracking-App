@@ -24,7 +24,8 @@ object InputValidator {
 
     // named constants instead of "magic numbers" in the code
     const val MIN_USERNAME_LENGTH = 3
-    const val MIN_PASSWORD_LENGTH = 4
+    // enhancement three: raised from 4 to 8 characters for new accounts
+    const val MIN_PASSWORD_LENGTH = 8
     const val MAX_REASONABLE_WEIGHT_LBS = 1500.0
     private const val MIN_PHONE_DIGITS = 10
     private const val MAX_PHONE_DIGITS = 15

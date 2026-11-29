@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    // ksp generates the room database code while the app builds
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -9,10 +11,11 @@ android {
 
     defaultConfig {
         applicationId "com.example.cs360weighttrackingaubrianawright"
-        minSdk 24
+        // raised from 24 to 26 so pbkdf2 with sha-256 is available for password hashing
+        minSdk 26
         targetSdk 36
-        versionCode 2
-        versionName "2.0"
+        versionCode 3
+        versionName "3.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -24,15 +27,13 @@ android {
         }
     }
     compileOptions {
-        // Lets java.time (LocalDate) work on older Android versions (minSdk 24)
-        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
     kotlinOptions {
         jvmTarget = '11'
     }
-    // ViewBinding replaces findViewById() with type-safe generated classes
+    // viewbinding replaces findviewbyid() with type safe generated classes
     buildFeatures {
         viewBinding true
     }
@@ -47,7 +48,10 @@ dependencies {
     implementation libs.lifecycle.viewmodel.ktx
     implementation libs.lifecycle.runtime.ktx
     implementation libs.coroutines.android
-    coreLibraryDesugaring libs.desugar.jdk.libs
+    // room database (enhancement three)
+    implementation libs.room.runtime
+    implementation libs.room.ktx
+    ksp libs.room.compiler
 
     testImplementation libs.junit
     testImplementation libs.coroutines.test

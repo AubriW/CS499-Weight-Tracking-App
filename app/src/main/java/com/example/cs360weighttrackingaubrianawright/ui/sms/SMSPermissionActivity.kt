@@ -10,17 +10,24 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.cs360weighttrackingaubrianawright.R
 import com.example.cs360weighttrackingaubrianawright.data.SessionManager
+import com.example.cs360weighttrackingaubrianawright.data.UserRepository
+import com.example.cs360weighttrackingaubrianawright.data.db.AppDatabase
 import com.example.cs360weighttrackingaubrianawright.databinding.ActivitySmsPermissionBinding
 import com.example.cs360weighttrackingaubrianawright.domain.InputValidator
 import com.example.cs360weighttrackingaubrianawright.domain.TextResult
 import com.example.cs360weighttrackingaubrianawright.notifications.NotificationHelper
+import kotlinx.coroutines.launch
 
 class SMSPermissionActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySmsPermissionBinding
     private lateinit var session: SessionManager
+
+    // enhancement three: the phone number is saved to the logged in user's account in the database
+    private val users by lazy { UserRepository(AppDatabase.getInstance(applicationContext).userDao()) }
 
     // newer way to ask for permission (the old onrequestpermissionsresult() way is outdated)
     private val requestSmsPermission =
@@ -62,10 +69,18 @@ class SMSPermissionActivity : AppCompatActivity() {
         }
     }
 
+    // load this user's saved number first, then show the dialog with it filled in
     private fun showPhoneNumberDialog() {
+        lifecycleScope.launch {
+            val saved = users.getPhoneNumber(session.userId).orEmpty()
+            showPhoneNumberDialog(saved)
+        }
+    }
+
+    private fun showPhoneNumberDialog(savedNumber: String) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_PHONE
-            setText(session.phoneNumber)
+            setText(savedNumber)
         }
 
         val dialog = AlertDialog.Builder(this)
@@ -80,10 +95,13 @@ class SMSPermissionActivity : AppCompatActivity() {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 when (val result = InputValidator.validatePhone(input.text.toString())) {
                     is TextResult.Invalid -> input.error = result.message
-                    is TextResult.Valid -> {
-                        session.phoneNumber = result.value
-                        Toast.makeText(this, R.string.phone_saved, Toast.LENGTH_SHORT).show()
-                        dialog.dismiss()
+                    is TextResult.Valid -> lifecycleScope.launch {
+                        if (users.setPhoneNumber(session.userId, result.value)) {
+                            Toast.makeText(this@SMSPermissionActivity, R.string.phone_saved, Toast.LENGTH_SHORT).show()
+                            dialog.dismiss()
+                        } else {
+                            input.error = getString(R.string.phone_save_failed)
+                        }
                     }
                 }
             }

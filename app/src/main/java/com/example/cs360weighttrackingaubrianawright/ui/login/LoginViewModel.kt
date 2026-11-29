@@ -3,6 +3,7 @@ package com.example.cs360weighttrackingaubrianawright.ui.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cs360weighttrackingaubrianawright.data.LoginResult
 import com.example.cs360weighttrackingaubrianawright.data.UserDataSource
 import com.example.cs360weighttrackingaubrianawright.domain.InputValidator
 import com.example.cs360weighttrackingaubrianawright.domain.TextResult
@@ -27,13 +28,22 @@ class LoginViewModel(private val users: UserDataSource) : ViewModel() {
         val (username, password) = credentials
 
         viewModelScope.launch {
-            val userId = users.login(username, password)
-            if (userId != null) {
-                _events.send(LoginEvent.ShowMessage("Login successful!"))
-                _events.send(LoginEvent.LoginSucceeded(userId, username))
-            } else {
-                // same message for a wrong username or wrong password
-                _events.send(LoginEvent.ShowMessage("Invalid username or password"))
+            when (val result = users.login(username, password)) {
+                is LoginResult.Success -> {
+                    _events.send(LoginEvent.ShowMessage("Login successful!"))
+                    _events.send(LoginEvent.LoginSucceeded(result.userId, username))
+                }
+                // same message for a wrong username or wrong password, so the app
+                // doesn't tell an attacker which usernames are real
+                LoginResult.InvalidCredentials ->
+                    _events.send(LoginEvent.ShowMessage("Invalid username or password"))
+                // enhancement three: too many wrong passwords locks the account for a few minutes
+                is LoginResult.LockedOut -> {
+                    val unit = if (result.minutesLeft == 1) "minute" else "minutes"
+                    _events.send(
+                        LoginEvent.ShowMessage("Too many failed attempts. Try again in ${result.minutesLeft} $unit.")
+                    )
+                }
             }
         }
     }

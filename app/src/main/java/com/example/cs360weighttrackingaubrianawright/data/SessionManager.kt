@@ -1,4 +1,4 @@
-// keeps track of who is logged in and their notification phone number
+// keeps track of who is logged in
 package com.example.cs360weighttrackingaubrianawright.data
 
 import android.content.Context
@@ -13,7 +13,7 @@ class SessionManager(context: Context) {
 
     companion object {
         private const val SESSION_PREFS = "user_session"
-        private const val SETTINGS_PREFS = "WeightTracker" // kept so existing phone numbers still load
+        private const val SETTINGS_PREFS = "WeightTracker" // where the old version saved the phone number
 
         private const val KEY_LOGGED_IN = "logged_in"
         private const val KEY_USER_ID = "user_id"
@@ -37,9 +37,16 @@ class SessionManager(context: Context) {
     val username: String
         get() = session.getString(KEY_USERNAME, "") ?: ""
 
-    var phoneNumber: String
-        get() = settings.getString(KEY_PHONE, "") ?: ""
-        set(value) = settings.edit().putString(KEY_PHONE, value).apply()
+    /*
+     * enhancement three: phone numbers are now saved per user in the database.
+     * this hands back a number saved by the older version of the app (if there is one)
+     * and removes it from shared preferences, so it can be moved into the database.
+     */
+    fun takeLegacyPhoneNumber(): String? {
+        val phone = settings.getString(KEY_PHONE, null)?.takeIf { it.isNotBlank() }
+        settings.edit().remove(KEY_PHONE).apply()
+        return phone
+    }
 
     fun startSession(userId: Int, username: String) {
         session.edit()

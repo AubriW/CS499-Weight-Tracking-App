@@ -65,8 +65,26 @@ class LoginViewModelTest {
 
     @Test
     fun shortPasswordOnSignUp_isRejected() = runTest {
-        vm.createAccount("aub", "abc")
+        vm.createAccount("aub", "abc1234")
 
-        assertEquals(LoginEvent.ShowMessage("The password must be at least 4 characters"), vm.events.first())
+        assertEquals(LoginEvent.ShowMessage("The password must be at least 8 characters"), vm.events.first())
+    }
+
+    @Test
+    fun lockedAccount_showsMinutesLeft() = runTest {
+        users.lockedMinutes = 3
+
+        vm.login("aub", "whatever1")
+
+        assertEquals(LoginEvent.ShowMessage("Too many failed attempts. Try again in 3 minutes."), vm.events.first())
+    }
+
+    @Test
+    fun lockedAccount_oneMinute_usesSingularWord() = runTest {
+        users.lockedMinutes = 1
+
+        vm.login("aub", "whatever1")
+
+        assertEquals(LoginEvent.ShowMessage("Too many failed attempts. Try again in 1 minute."), vm.events.first())
     }
 }

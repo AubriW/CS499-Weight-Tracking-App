@@ -3,6 +3,7 @@ package com.example.cs360weighttrackingaubrianawright.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cs360weighttrackingaubrianawright.data.PhoneDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightEntry
 import com.example.cs360weighttrackingaubrianawright.domain.GoalChecker
@@ -41,7 +42,7 @@ sealed class WeightEvent {
     data class ShowMessage(val message: String) : WeightEvent()
     object GoalSaved : WeightEvent()
     object WeightAdded : WeightEvent()
-    data class GoalReached(val currentWeight: Double, val goalWeight: Double) : WeightEvent()
+    data class GoalReached(val currentWeight: Double, val goalWeight: Double, val phoneNumber: String = "") : WeightEvent()
 }
 
 /*
@@ -54,11 +55,13 @@ sealed class WeightEvent {
  *  - entriesbydate: a hashmap where the key is the date. checking if today already has
  *    an entry is o(1) instead of looping through the whole list.
  *
+ * phones is where this user's sms number is saved (enhancement three).
  * today lets the tests pick the date instead of using the real calendar.
  */
 class WeightViewModel(
     private val repository: WeightDataSource,
     private val userId: Int,
+    private val phones: PhoneDataSource? = null,
     private val today: () -> LocalDate = { LocalDate.now() }
 ) : ViewModel() {
 
@@ -152,7 +155,21 @@ class WeightViewModel(
         val reachedBefore = previousDay != null &&
             GoalChecker.isGoalReached(previousDay.weight, goal, startWeight)
         if (reachedNow && !reachedBefore) {
-            _events.send(WeightEvent.GoalReached(weight, goal))
+            val phone = phones?.getPhoneNumber(userId).orEmpty()
+            _events.send(WeightEvent.GoalReached(weight, goal, phone))
+        }
+    }
+
+    /*
+     * enhancement three: moves a phone number saved by the old version of the app into
+     * this user's account, but only if they don't already have one saved.
+     */
+    fun claimLegacyPhoneNumber(phoneNumber: String) {
+        val phoneSource = phones ?: return
+        viewModelScope.launch {
+            if (phoneSource.getPhoneNumber(userId).isNullOrBlank()) {
+                phoneSource.setPhoneNumber(userId, phoneNumber)
+            }
         }
     }
 

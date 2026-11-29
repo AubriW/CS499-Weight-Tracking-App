@@ -11,9 +11,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.cs360weighttrackingaubrianawright.data.DatabaseHelper
 import com.example.cs360weighttrackingaubrianawright.data.SessionManager
 import com.example.cs360weighttrackingaubrianawright.data.UserRepository
+import com.example.cs360weighttrackingaubrianawright.data.db.AppDatabase
 import com.example.cs360weighttrackingaubrianawright.databinding.ActivityLoginBinding
 import com.example.cs360weighttrackingaubrianawright.ui.main.MainActivity
 import kotlinx.coroutines.launch
@@ -25,7 +25,7 @@ class LoginActivity : AppCompatActivity() {
 
     private val viewModel: LoginViewModel by viewModels {
         viewModelFactory {
-            initializer { LoginViewModel(UserRepository(DatabaseHelper(applicationContext))) }
+            initializer { LoginViewModel(UserRepository(AppDatabase.getInstance(applicationContext).userDao())) }
         }
     }
 

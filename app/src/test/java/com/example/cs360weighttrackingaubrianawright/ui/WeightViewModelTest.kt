@@ -27,7 +27,9 @@ class WeightViewModelTest {
     private lateinit var repo: FakeWeightRepository
     private val today = LocalDate.of(2026, 11, 29)
 
-    private fun viewModel() = WeightViewModel(repo, userId = 1, today = { today })
+    private val phones = FakePhoneRepository()
+
+    private fun viewModel() = WeightViewModel(repo, userId = 1, phones = phones, today = { today })
 
     @Before
     fun setUp() {
@@ -174,6 +176,30 @@ class WeightViewModelTest {
         vm.setGoal("145")
 
         assertEquals(WeightEvent.ShowMessage("Failed to set goal weight"), vm.events.first())
+    }
+
+    @Test
+    fun goalReached_includesThisUsersPhoneNumber() = runTest {
+        phones.phones[1] = "2105550123"
+        repo.goal = 150.0
+        repo.seed(170.0, today.minusDays(1))
+        val vm = viewModel()
+
+        vm.addWeight("150")
+
+        val events = vm.events.take(3).toList()
+        assertEquals(WeightEvent.GoalReached(150.0, 150.0, "2105550123"), events.last())
+    }
+
+    @Test
+    fun claimLegacyPhone_onlyFillsAnEmptyNumber() = runTest {
+        val vm = viewModel()
+
+        vm.claimLegacyPhoneNumber("2105550123")
+        assertEquals("2105550123", phones.phones[1])
+
+        vm.claimLegacyPhoneNumber("9999999999")
+        assertEquals("2105550123", phones.phones[1])
     }
 
     @Test

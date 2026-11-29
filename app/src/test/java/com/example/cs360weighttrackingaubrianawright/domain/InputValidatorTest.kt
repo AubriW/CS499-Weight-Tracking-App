@@ -66,8 +66,10 @@ class InputValidatorTest {
 
     @Test
     fun shortPassword_rejectedForNewAccounts() {
-        assertTrue(InputValidator.validatePassword("abc", isNewAccount = true) is TextResult.Invalid)
-        assertTrue(InputValidator.validatePassword("abcd", isNewAccount = true) is TextResult.Valid)
+        assertTrue(InputValidator.validatePassword("abc1234", isNewAccount = true) is TextResult.Invalid)
+        assertTrue(InputValidator.validatePassword("abcd1234", isNewAccount = true) is TextResult.Valid)
+        // existing accounts can still log in with an older, shorter password
+        assertTrue(InputValidator.validatePassword("abcd", isNewAccount = false) is TextResult.Valid)
     }
 
     @Test

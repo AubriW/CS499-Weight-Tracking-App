@@ -28,7 +28,7 @@
 ```
 app/src/main/java/com/example/cs360weighttrackingaubrianawright/
 ├── data/
-│   ├── DatabaseHelper.kt      SQLite access (schema unchanged)
+│   ├── db/                    Room database, entities, DAOs, migration
 │   ├── Repositories.kt        WeightRepository, UserRepository + interfaces
 │   ├── SessionManager.kt      Logged-in user and phone number
 │   └── WeightEntry.kt         Data class for one history row
@@ -62,10 +62,26 @@ New **Progress Insights** feature on the home screen, plus fixes to the original
 
 Unit tests: 64 total (`ProgressAnalyzerTest`, `DateFormatsTest`, `GoalCheckerTest`, plus updated ViewModel tests).
 
+## Enhancement Three: Databases
+
+| Area | Original | Enhanced |
+|---|---|---|
+| Database layer | Hand-written `SQLiteOpenHelper` + raw SQL strings | Room (entities, DAOs, compile-time checked queries) |
+| Passwords | Stored in plain text | PBKDF2-HMAC-SHA256, 600,000 rounds (OWASP), random 16-byte salt per user, constant-time compare, auto-upgrade of older hashes on login |
+| Brute force | Unlimited guesses | Account locked for 5 minutes after 5 wrong passwords |
+| Username timing | n/a | Unknown usernames still run a hash so timing doesn't reveal real usernames |
+| Relationships | No link between weights and users | Foreign key with `ON DELETE CASCADE` |
+| Data rules | None | Unique username, unique (user, day), triggers block weights or goals outside 0 to 1500 |
+| Indexes | None | `index_users_username`, `index_weights_user_id_entry_date` |
+| Upgrades | `onUpgrade` dropped every table | `MIGRATION_1_2` keeps all valid data, hashes old passwords, converts dates, removes same-day duplicates; no destructive fallback |
+| Phone number | One shared number in SharedPreferences | Saved per user in the database (old number is moved over on next login) |
+| Password length | 4+ characters | 8+ characters for new accounts |
+
+Files: `data/db/` (`AppDatabase`, `Entities`, `Daos`, `Converters`, `DatabaseSchema`, `MigrationPlanner`), `security/` (`PasswordHasher`, `LoginPolicy`), `data/Repositories.kt`.
+
+Unit tests: 95 total, including `PasswordHasherTest`, `LoginPolicyTest`, `MigrationPlannerTest`, and `UserRepositoryTest`.
+
 ## Running the tests
 
 In Android Studio, right-click `app/src/test` and choose **Run 'Tests in test'**.
 
-## Planned for later enhancements
-
-- **Databases:** Room, foreign keys and constraints, salted password hashing, login lockout, safe migrations.

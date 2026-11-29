@@ -39,6 +39,7 @@
     <string name="phone_dialog_title">Phone Number for Notifications</string>
     <string name="phone_dialog_message">Enter the phone number where you would like to receive your goal achievement notifications:</string>
     <string name="phone_saved">Phone number has been saved.</string>
+    <string name="phone_save_failed">Could not save the phone number. Please try again.</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
 </resources>

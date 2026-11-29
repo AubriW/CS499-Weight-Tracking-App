@@ -1,5 +1,7 @@
 package com.example.cs360weighttrackingaubrianawright.ui
 
+import com.example.cs360weighttrackingaubrianawright.data.LoginResult
+import com.example.cs360weighttrackingaubrianawright.data.PhoneDataSource
 import com.example.cs360weighttrackingaubrianawright.data.UserDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightDataSource
 import com.example.cs360weighttrackingaubrianawright.data.WeightEntry
@@ -51,6 +53,22 @@ class FakeUserRepository : UserDataSource {
         return true
     }
 
-    override suspend fun login(username: String, password: String): Int? =
-        users[username]?.takeIf { it.second == password }?.first
+    var lockedMinutes: Int? = null
+
+    override suspend fun login(username: String, password: String): LoginResult {
+        lockedMinutes?.let { return LoginResult.LockedOut(it) }
+        val id = users[username]?.takeIf { it.second == password }?.first
+        return if (id != null) LoginResult.Success(id) else LoginResult.InvalidCredentials
+    }
+}
+
+class FakePhoneRepository : PhoneDataSource {
+    val phones = mutableMapOf<Int, String?>()
+
+    override suspend fun getPhoneNumber(userId: Int) = phones[userId]
+
+    override suspend fun setPhoneNumber(userId: Int, phoneNumber: String?): Boolean {
+        phones[userId] = phoneNumber
+        return true
+    }
 }
